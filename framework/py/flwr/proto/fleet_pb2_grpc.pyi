@@ -19,7 +19,6 @@ limitations under the License.
 
 import abc
 import collections.abc
-import flwr.proto.event_pb2
 import flwr.proto.fab_pb2
 import flwr.proto.fleet_pb2
 import flwr.proto.heartbeat_pb2
@@ -114,11 +113,11 @@ class FleetStub:
     ]
     """Confirm Message Received"""
 
-    PushEvents: grpc.UnaryUnaryMultiCallable[
-        flwr.proto.event_pb2.PushEventsRequest,
-        flwr.proto.event_pb2.PushEventsResponse,
+    PushTaskEvents: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.fleet_pb2.FleetPushTaskEventsRequest,
+        flwr.proto.fleet_pb2.FleetPushTaskEventsResponse,
     ]
-    """Push training events from SuperNode"""
+    """Push lifecycle events produced by a SuperNode task."""
 
 class FleetAsyncStub:
     RegisterNode: grpc.aio.UnaryUnaryMultiCallable[
@@ -197,11 +196,11 @@ class FleetAsyncStub:
     ]
     """Confirm Message Received"""
 
-    PushEvents: grpc.aio.UnaryUnaryMultiCallable[
-        flwr.proto.event_pb2.PushEventsRequest,
-        flwr.proto.event_pb2.PushEventsResponse,
+    PushTaskEvents: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.fleet_pb2.FleetPushTaskEventsRequest,
+        flwr.proto.fleet_pb2.FleetPushTaskEventsResponse,
     ]
-    """Push training events from SuperNode"""
+    """Push lifecycle events produced by a SuperNode task."""
 
 class FleetServicer(metaclass=abc.ABCMeta):
     @abc.abstractmethod
@@ -305,11 +304,11 @@ class FleetServicer(metaclass=abc.ABCMeta):
         """Confirm Message Received"""
 
     @abc.abstractmethod
-    def PushEvents(
+    def PushTaskEvents(
         self,
-        request: flwr.proto.event_pb2.PushEventsRequest,
+        request: flwr.proto.fleet_pb2.FleetPushTaskEventsRequest,
         context: _ServicerContext,
-    ) -> typing.Union[flwr.proto.event_pb2.PushEventsResponse, collections.abc.Awaitable[flwr.proto.event_pb2.PushEventsResponse]]:
-        """Push training events from SuperNode"""
+    ) -> typing.Union[flwr.proto.fleet_pb2.FleetPushTaskEventsResponse, collections.abc.Awaitable[flwr.proto.fleet_pb2.FleetPushTaskEventsResponse]]:
+        """Push lifecycle events produced by a SuperNode task."""
 
 def add_FleetServicer_to_server(servicer: FleetServicer, server: typing.Union[grpc.Server, grpc.aio.Server]) -> None: ...

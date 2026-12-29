@@ -22,7 +22,7 @@ import "flwr/proto/node.proto";
 import "flwr/proto/run.proto";
 import "flwr/proto/fab.proto";
 import "flwr/proto/message.proto";
-import "flwr/proto/event.proto";
+import "flwr/proto/task.proto";
 
 service Fleet {
   // Register Node
@@ -67,8 +67,9 @@ service Fleet {
   rpc ConfirmMessageReceived(ConfirmMessageReceivedRequest)
       returns (ConfirmMessageReceivedResponse) {}
 
-  // Push training events from SuperNode
-  rpc PushEvents(PushEventsRequest) returns (PushEventsResponse) {}
+  // Push lifecycle events produced by a SuperNode task.
+  rpc PushTaskEvents(FleetPushTaskEventsRequest)
+      returns (FleetPushTaskEventsResponse) {}
 }
 
 // RegisterNode messages (add prefix to avoid name clash)
@@ -112,6 +113,14 @@ message PushMessagesResponse {
   Reconnect reconnect = 1;
   map<string, uint32> results = 2;
   repeated string objects_to_push = 3;
+  string session_id = 4;
 }
 
 message Reconnect { uint64 reconnect = 1; }
+
+message FleetPushTaskEventsRequest {
+  Node node = 1;
+  uint64 run_id = 2;
+  repeated TaskEvent events = 3;
+}
+message FleetPushTaskEventsResponse {}

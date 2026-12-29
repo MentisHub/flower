@@ -16,7 +16,7 @@
 
 
 import json
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
 from rich.console import Console
@@ -70,10 +70,11 @@ def ls(  # pylint: disable=too-many-locals, too-many-branches, R0913, R0917
         typer.Option(
             "--limit",
             help="Maximum number of runs to display",
+            min=1,
         ),
     ] = None,
     output_format: Annotated[
-        str,
+        Literal["default", "json"],
         typer.Option(
             "--format",
             case_sensitive=False,
@@ -105,9 +106,7 @@ def ls(  # pylint: disable=too-many-locals, too-many-branches, R0913, R0917
         superlink_connection = read_superlink_connection(superlink)
         channel = None
 
-        # Check `--limit` is positive and not used together with `--run-id`
-        if limit is not None and limit <= 0:
-            raise ValueError("The option '--limit' must be an integer greater than 0.")
+        # Check `--limit` is not used together with `--run-id`
         if limit is not None and run_id is not None:
             raise ValueError(
                 "The options '--run-id' and '--limit' cannot be used together."
@@ -203,7 +202,7 @@ def _to_table(run_list: list[RunRow]) -> Table:
 
         formatted_row = (
             f"[bold]{row.run_id}[/bold]",
-            row.federation,
+            row.federation_id,
             f"@{row.fab_id}=={row.fab_version}",
             f"[{status_style}]{row.status_text}[/{status_style}]",
             humanize_duration(row.elapsed),
@@ -236,10 +235,11 @@ def _to_detail_table(run: RunRow) -> Table:
 
     # Add rows with all details
     table.add_row("Run ID", f"[bold]{run.run_id}[/bold]")
-    table.add_row("Federation", run.federation)
+    table.add_row("Federation", run.federation_id)
     table.add_row("App", f"@{run.fab_id}=={run.fab_version}")
     table.add_row("FAB Hash", f"{run.fab_hash[:8]}...{run.fab_hash[-8:]}")
     table.add_row("Status", f"[{status_style}]{run.status_text}[/{status_style}]")
+    table.add_row("Status Details", Text(run.details))
     table.add_row("Elapsed", f"[blue]{humanize_duration(run.elapsed)}[/blue]")
     table.add_row("Pending At", run.pending_at)
     table.add_row("Starting At", run.starting_at)
@@ -295,12 +295,13 @@ def _to_json(run_list: list[RunRow]) -> str:
         runs_list.append(
             {
                 "run-id": f"{row.run_id}",
-                "federation": row.federation,
+                "federation-id": row.federation_id,
                 "fab-id": row.fab_id,
                 "fab-name": row.fab_id.split("/")[-1],
                 "fab-version": row.fab_version,
-                "fab-hash": row.fab_hash[:8],
+                "fab-hash": row.fab_hash,
                 "status": row.status_text,
+                "status-details": row.details,
                 "elapsed": row.elapsed,
                 "pending-at": row.pending_at,
                 "starting-at": row.starting_at,

@@ -25,11 +25,17 @@ import click
 import tomli
 
 from flwr.app.user_config import UserConfig, UserConfigValue
-from flwr.common.constant import APP_DIR, FAB_CONFIG_FILE, FAB_HASH_TRUNCATION
-from flwr.common.typing import Run
+from flwr.common.constant import (
+    APP_DIR,
+    FAB_CONFIG_FILE,
+    FAB_EXCLUDE_KEY,
+    FAB_HASH_TRUNCATION,
+    FAB_INCLUDE_KEY,
+)
+from flwr.supercore import object_ref
+from flwr.supercore.fab_format_version import normalize_and_validate_fab_format
+from flwr.supercore.run import Run
 from flwr.supercore.utils import get_flwr_home
-
-from . import ConfigRecord, object_ref
 
 T_dict = TypeVar("T_dict", bound=dict[str, Any])  # pylint: disable=invalid-name
 
@@ -233,15 +239,6 @@ def get_metadata_from_config(config: dict[str, Any]) -> tuple[str, str]:
     )
 
 
-def user_config_to_configrecord(config: UserConfig) -> ConfigRecord:
-    """Construct a `ConfigRecord` out of a `UserConfig`."""
-    c_record = ConfigRecord()
-    for k, v in config.items():
-        c_record[k] = v
-
-    return c_record
-
-
 def get_fab_config(fab_file: Path | bytes) -> dict[str, Any]:
     """Extract the config from a FAB file or path.
 
@@ -290,6 +287,36 @@ def _validate_run_config(config_dict: dict[str, Any], errors: list[str]) -> None
             )
 
 
+def check_pattern_list_value(value: Any, key: str) -> str | None:
+    """Validate a pattern list value and return an error message or ``None``."""
+    if not isinstance(value, list):
+        return f'Property "{key}" in [tool.flwr.app] must be a list of strings.'
+    if not value:
+        return (
+            f'Property "{key}" in [tool.flwr.app] must not be an empty list. '
+            "Remove the key to use built-in defaults, or specify at least one pattern."
+        )
+    if any(not isinstance(pattern, str) or pattern.strip() == "" for pattern in value):
+        return (
+            f'Property "{key}" in [tool.flwr.app] must be a list of non-empty '
+            "strings."
+        )
+    return None
+
+
+def _validate_pattern_list(
+    app_config: dict[str, Any], key: str, errors: list[str]
+) -> None:
+    """Validate optional list-of-string pattern fields in [tool.flwr.app]."""
+    # FAB include/exclude keys are optional, so if not present, we can skip validation
+    if key not in app_config:
+        return
+
+    error = check_pattern_list_value(app_config[key], key)
+    if error:
+        errors.append(error)
+
+
 # pylint: disable=too-many-branches
 def validate_fields_in_config(
     config: dict[str, Any],
@@ -319,16 +346,20 @@ def validate_fields_in_config(
     else:
         if "publisher" not in config["tool"]["flwr"]["app"]:
             errors.append('Property "publisher" missing in [tool.flwr.app]')
+        _validate_pattern_list(config["tool"]["flwr"]["app"], FAB_INCLUDE_KEY, errors)
+        _validate_pattern_list(config["tool"]["flwr"]["app"], FAB_EXCLUDE_KEY, errors)
         if "config" in config["tool"]["flwr"]["app"]:
             _validate_run_config(config["tool"]["flwr"]["app"]["config"], errors)
         if "components" not in config["tool"]["flwr"]["app"]:
             errors.append("Missing [tool.flwr.app.components] section")
         else:
-            if "serverapp" not in config["tool"]["flwr"]["app"]["components"]:
+            components = config["tool"]["flwr"]["app"]["components"]
+            is_agentapp_bundle = "agentapp" in components
+            if not is_agentapp_bundle and "serverapp" not in components:
                 errors.append(
                     'Property "serverapp" missing in [tool.flwr.app.components]'
                 )
-            if "clientapp" not in config["tool"]["flwr"]["app"]["components"]:
+            if not is_agentapp_bundle and "clientapp" not in components:
                 errors.append(
                     'Property "clientapp" missing in [tool.flwr.app.components]'
                 )
@@ -347,18 +378,21 @@ def validate_config(
     if not is_valid:
         return False, errors, warnings
 
-    # Validate serverapp
-    serverapp_ref = config["tool"]["flwr"]["app"]["components"]["serverapp"]
-    is_valid, reason = object_ref.validate(serverapp_ref, check_module, project_dir)
+    try:
+        normalize_and_validate_fab_format(config)
+    except ValueError as err:
+        return False, [str(err)], warnings
 
-    if not is_valid and isinstance(reason, str):
-        return False, [reason], warnings
+    components = config["tool"]["flwr"]["app"]["components"]
 
-    # Validate clientapp
-    clientapp_ref = config["tool"]["flwr"]["app"]["components"]["clientapp"]
-    is_valid, reason = object_ref.validate(clientapp_ref, check_module, project_dir)
+    for component_name in ("agentapp", "serverapp", "clientapp"):
+        if component_name not in components:
+            continue
 
-    if not is_valid and isinstance(reason, str):
-        return False, [reason], warnings
+        component_ref = components[component_name]
+        is_valid, reason = object_ref.validate(component_ref, check_module, project_dir)
+
+        if not is_valid and isinstance(reason, str):
+            return False, [reason], warnings
 
     return True, [], warnings

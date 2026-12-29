@@ -3,7 +3,6 @@
 import grpc
 import warnings
 
-from flwr.proto import event_pb2 as flwr_dot_proto_dot_event__pb2
 from flwr.proto import fab_pb2 as flwr_dot_proto_dot_fab__pb2
 from flwr.proto import fleet_pb2 as flwr_dot_proto_dot_fleet__pb2
 from flwr.proto import heartbeat_pb2 as flwr_dot_proto_dot_heartbeat__pb2
@@ -99,10 +98,10 @@ class FleetStub(object):
                 request_serializer=flwr_dot_proto_dot_message__pb2.ConfirmMessageReceivedRequest.SerializeToString,
                 response_deserializer=flwr_dot_proto_dot_message__pb2.ConfirmMessageReceivedResponse.FromString,
                 _registered_method=True)
-        self.PushEvents = channel.unary_unary(
-                '/flwr.proto.Fleet/PushEvents',
-                request_serializer=flwr_dot_proto_dot_event__pb2.PushEventsRequest.SerializeToString,
-                response_deserializer=flwr_dot_proto_dot_event__pb2.PushEventsResponse.FromString,
+        self.PushTaskEvents = channel.unary_unary(
+                '/flwr.proto.Fleet/PushTaskEvents',
+                request_serializer=flwr_dot_proto_dot_fleet__pb2.FleetPushTaskEventsRequest.SerializeToString,
+                response_deserializer=flwr_dot_proto_dot_fleet__pb2.FleetPushTaskEventsResponse.FromString,
                 _registered_method=True)
 
 
@@ -195,8 +194,8 @@ class FleetServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
-    def PushEvents(self, request, context):
-        """Push training events from SuperNode
+    def PushTaskEvents(self, request, context):
+        """Push lifecycle events produced by a SuperNode task.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -265,10 +264,10 @@ def add_FleetServicer_to_server(servicer, server):
                     request_deserializer=flwr_dot_proto_dot_message__pb2.ConfirmMessageReceivedRequest.FromString,
                     response_serializer=flwr_dot_proto_dot_message__pb2.ConfirmMessageReceivedResponse.SerializeToString,
             ),
-            'PushEvents': grpc.unary_unary_rpc_method_handler(
-                    servicer.PushEvents,
-                    request_deserializer=flwr_dot_proto_dot_event__pb2.PushEventsRequest.FromString,
-                    response_serializer=flwr_dot_proto_dot_event__pb2.PushEventsResponse.SerializeToString,
+            'PushTaskEvents': grpc.unary_unary_rpc_method_handler(
+                    servicer.PushTaskEvents,
+                    request_deserializer=flwr_dot_proto_dot_fleet__pb2.FleetPushTaskEventsRequest.FromString,
+                    response_serializer=flwr_dot_proto_dot_fleet__pb2.FleetPushTaskEventsResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -606,7 +605,7 @@ class Fleet(object):
             _registered_method=True)
 
     @staticmethod
-    def PushEvents(request,
+    def PushTaskEvents(request,
             target,
             options=(),
             channel_credentials=None,
@@ -619,9 +618,9 @@ class Fleet(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/flwr.proto.Fleet/PushEvents',
-            flwr_dot_proto_dot_event__pb2.PushEventsRequest.SerializeToString,
-            flwr_dot_proto_dot_event__pb2.PushEventsResponse.FromString,
+            '/flwr.proto.Fleet/PushTaskEvents',
+            flwr_dot_proto_dot_fleet__pb2.FleetPushTaskEventsRequest.SerializeToString,
+            flwr_dot_proto_dot_fleet__pb2.FleetPushTaskEventsResponse.FromString,
             options,
             channel_credentials,
             insecure,

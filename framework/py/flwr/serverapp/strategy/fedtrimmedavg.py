@@ -24,8 +24,9 @@ from typing import cast
 
 import numpy as np
 
-from flwr.common import Array, ArrayRecord, Message, MetricRecord, NDArray, RecordDict
-from flwr.common.logger import log
+from flwr.app import Array, ArrayRecord, Message, MetricRecord, RecordDict
+from flwr.common import NDArray
+from flwr.supercore import log
 
 from ..exception import AggregationError
 from .fedavg import FedAvg
@@ -139,7 +140,9 @@ class FedTrimmedAvg(FedAvg):
             ]
             # Compute trimmed mean and save as Array in ArrayRecord
             try:
-                arrays[array_key] = Array(trim_mean(np.stack(layers), self.beta))
+                arrays[array_key] = Array(
+                    np.asarray(trim_mean(np.stack(layers), self.beta))
+                )
             except ValueError as e:
                 raise AggregationError(
                     f"Trimmed mean could not be computed. "

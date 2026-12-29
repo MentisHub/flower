@@ -23,7 +23,6 @@ from typing import Any, TypeVar, cast
 import grpc
 from google.protobuf.message import Message as GrpcMessage
 
-from flwr.common import log
 from flwr.common.constant import (
     GRPC_ADAPTER_METADATA_FLOWER_PACKAGE_NAME_KEY,
     GRPC_ADAPTER_METADATA_FLOWER_PACKAGE_VERSION_KEY,
@@ -32,13 +31,14 @@ from flwr.common.constant import (
     GRPC_ADAPTER_METADATA_MESSAGE_QUALNAME_KEY,
     GRPC_ADAPTER_METADATA_SHOULD_EXIT_KEY,
 )
-from flwr.proto.event_pb2 import PushEventsRequest, PushEventsResponse
 from flwr.proto.fab_pb2 import GetFabRequest, GetFabResponse  # pylint: disable=E0611
 from flwr.proto.fleet_pb2 import (  # pylint: disable=E0611
     ActivateNodeRequest,
     ActivateNodeResponse,
     DeactivateNodeRequest,
     DeactivateNodeResponse,
+    FleetPushTaskEventsRequest,
+    FleetPushTaskEventsResponse,
     PullMessagesRequest,
     PullMessagesResponse,
     PushMessagesRequest,
@@ -63,6 +63,7 @@ from flwr.proto.message_pb2 import (  # pylint: disable=E0611
     PushObjectResponse,
 )
 from flwr.proto.run_pb2 import GetRunRequest, GetRunResponse  # pylint: disable=E0611
+from flwr.supercore import log
 from flwr.supercore.constant import FORCE_EXIT_TIMEOUT_SECONDS
 from flwr.supercore.version import package_name, package_version
 
@@ -169,6 +170,12 @@ class GrpcAdapter:
         """."""
         return self._send_and_receive(request, PushMessagesResponse, **kwargs)
 
+    def PushTaskEvents(  # pylint: disable=C0103
+        self, request: FleetPushTaskEventsRequest, **kwargs: Any
+    ) -> FleetPushTaskEventsResponse:
+        """."""
+        return self._send_and_receive(request, FleetPushTaskEventsResponse, **kwargs)
+
     def GetRun(  # pylint: disable=C0103
         self, request: GetRunRequest, **kwargs: Any
     ) -> GetRunResponse:
@@ -198,9 +205,3 @@ class GrpcAdapter:
     ) -> ConfirmMessageReceivedResponse:
         """."""
         return self._send_and_receive(request, ConfirmMessageReceivedResponse, **kwargs)
-
-    def PushEvents(  # pylint: disable=C0103
-        self, request: PushEventsRequest, **kwargs: Any
-    ) -> PushEventsResponse:
-        """."""
-        return self._send_and_receive(request, PushEventsResponse, **kwargs)

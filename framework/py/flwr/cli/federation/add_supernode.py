@@ -14,7 +14,7 @@
 # ==============================================================================
 """Flower command line interface `federation add-supernode` command."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
 
@@ -43,14 +43,14 @@ def add_supernode(
     ],
     federation: Annotated[
         str,
-        typer.Argument(help="Name of the federation."),
+        typer.Argument(help="Federation ID."),
     ],
     superlink: Annotated[
         str | None,
         typer.Argument(help="Name of the SuperLink connection."),
     ] = None,
     output_format: Annotated[
-        str,
+        Literal["default", "json"],
         typer.Option(
             "--format",
             case_sensitive=False,

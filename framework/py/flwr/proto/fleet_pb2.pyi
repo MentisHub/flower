@@ -21,6 +21,7 @@ import builtins
 import collections.abc
 import flwr.proto.message_pb2
 import flwr.proto.node_pb2
+import flwr.proto.task_pb2
 import google.protobuf.descriptor
 import google.protobuf.internal.containers
 import google.protobuf.message
@@ -251,6 +252,8 @@ class PushMessagesResponse(google.protobuf.message.Message):
     RECONNECT_FIELD_NUMBER: builtins.int
     RESULTS_FIELD_NUMBER: builtins.int
     OBJECTS_TO_PUSH_FIELD_NUMBER: builtins.int
+    SESSION_ID_FIELD_NUMBER: builtins.int
+    session_id: builtins.str
     @property
     def reconnect(self) -> global___Reconnect: ...
     @property
@@ -263,9 +266,10 @@ class PushMessagesResponse(google.protobuf.message.Message):
         reconnect: global___Reconnect | None = ...,
         results: collections.abc.Mapping[builtins.str, builtins.int] | None = ...,
         objects_to_push: collections.abc.Iterable[builtins.str] | None = ...,
+        session_id: builtins.str = ...,
     ) -> None: ...
     def HasField(self, field_name: typing.Literal["reconnect", b"reconnect"]) -> builtins.bool: ...
-    def ClearField(self, field_name: typing.Literal["objects_to_push", b"objects_to_push", "reconnect", b"reconnect", "results", b"results"]) -> None: ...
+    def ClearField(self, field_name: typing.Literal["objects_to_push", b"objects_to_push", "reconnect", b"reconnect", "results", b"results", "session_id", b"session_id"]) -> None: ...
 
 global___PushMessagesResponse = PushMessagesResponse
 
@@ -283,3 +287,37 @@ class Reconnect(google.protobuf.message.Message):
     def ClearField(self, field_name: typing.Literal["reconnect", b"reconnect"]) -> None: ...
 
 global___Reconnect = Reconnect
+
+@typing.final
+class FleetPushTaskEventsRequest(google.protobuf.message.Message):
+    DESCRIPTOR: google.protobuf.descriptor.Descriptor
+
+    NODE_FIELD_NUMBER: builtins.int
+    RUN_ID_FIELD_NUMBER: builtins.int
+    EVENTS_FIELD_NUMBER: builtins.int
+    run_id: builtins.int
+    @property
+    def node(self) -> flwr.proto.node_pb2.Node: ...
+    @property
+    def events(self) -> google.protobuf.internal.containers.RepeatedCompositeFieldContainer[flwr.proto.task_pb2.TaskEvent]: ...
+    def __init__(
+        self,
+        *,
+        node: flwr.proto.node_pb2.Node | None = ...,
+        run_id: builtins.int = ...,
+        events: collections.abc.Iterable[flwr.proto.task_pb2.TaskEvent] | None = ...,
+    ) -> None: ...
+    def HasField(self, field_name: typing.Literal["node", b"node"]) -> builtins.bool: ...
+    def ClearField(self, field_name: typing.Literal["events", b"events", "node", b"node", "run_id", b"run_id"]) -> None: ...
+
+global___FleetPushTaskEventsRequest = FleetPushTaskEventsRequest
+
+@typing.final
+class FleetPushTaskEventsResponse(google.protobuf.message.Message):
+    DESCRIPTOR: google.protobuf.descriptor.Descriptor
+
+    def __init__(
+        self,
+    ) -> None: ...
+
+global___FleetPushTaskEventsResponse = FleetPushTaskEventsResponse

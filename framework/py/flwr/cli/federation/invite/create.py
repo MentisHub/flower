@@ -15,11 +15,15 @@
 """Flower command line interface `federation invite create` command."""
 
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
 
-from flwr.cli.utils import cli_output_control_stub, flwr_cli_grpc_exc_handler
+from flwr.cli.utils import (
+    cli_output_control_stub,
+    flwr_cli_grpc_exc_handler,
+    print_json_to_stdout,
+)
 from flwr.common.constant import CliOutputFormat
 from flwr.proto.control_pb2 import (  # pylint: disable=E0611
     CreateInvitationRequest,
@@ -35,14 +39,14 @@ def create(
     ],
     federation: Annotated[
         str,
-        typer.Argument(help="Name of the federation."),
+        typer.Argument(help="Federation ID."),
     ],
     superlink: Annotated[
         str | None,
         typer.Argument(help="Name of the SuperLink connection."),
     ] = None,
     output_format: Annotated[
-        str,
+        Literal["default", "json"],
         typer.Option(
             "--format",
             case_sensitive=False,
@@ -62,10 +66,16 @@ def create(
 def _create_invitation(
     stub: ControlStub,
     request: CreateInvitationRequest,
-    is_json: bool,  # pylint: disable=W0613
+    is_json: bool,
 ) -> None:
     """Send a create invitation request."""
     with flwr_cli_grpc_exc_handler():
         _: CreateInvitationResponse = stub.CreateInvitation(request)
 
-    raise NotImplementedError
+    if is_json:
+        print_json_to_stdout({"success": True})
+    else:
+        typer.secho(
+            f"✅ Created invitation for '{request.invitee_account_name}' to join "
+            f"'{request.federation_name}'."
+        )

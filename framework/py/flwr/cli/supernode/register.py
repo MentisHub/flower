@@ -16,7 +16,7 @@
 
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import click
 import typer
@@ -27,12 +27,12 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from flwr.cli.config_migration import migrate
 from flwr.cli.flower_config import read_superlink_connection
 from flwr.common.constant import CliOutputFormat
-from flwr.common.exit import ExitCode, flwr_exit
 from flwr.proto.control_pb2 import (  # pylint: disable=E0611
     RegisterNodeRequest,
     RegisterNodeResponse,
 )
 from flwr.proto.control_pb2_grpc import ControlStub
+from flwr.supercore.exit import ExitCode, flwr_exit
 from flwr.supercore.primitives.asymmetric import public_key_to_bytes, uses_nist_ec_curve
 
 from ..utils import (
@@ -56,7 +56,7 @@ def register(  # pylint: disable=R0914
         typer.Argument(help="Name of the SuperLink connection."),
     ] = None,
     output_format: Annotated[
-        str,
+        Literal["default", "json"],
         typer.Option(
             "--format",
             case_sensitive=False,

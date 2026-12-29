@@ -45,23 +45,47 @@ class ControlStub:
     ]
     """Stop run upon request"""
 
+    StartAutomation: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.StartAutomationRequest,
+        flwr.proto.control_pb2.StartAutomationResponse,
+    ]
+    """Start automation upon request"""
+
+    ListAutomations: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ListAutomationsRequest,
+        flwr.proto.control_pb2.ListAutomationsResponse,
+    ]
+    """List automations"""
+
+    StopAutomation: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.StopAutomationRequest,
+        flwr.proto.control_pb2.StopAutomationResponse,
+    ]
+    """Stop automation"""
+
     StreamLogs: grpc.UnaryStreamMultiCallable[
         flwr.proto.control_pb2.StreamLogsRequest,
         flwr.proto.control_pb2.StreamLogsResponse,
     ]
     """Start log stream upon request"""
 
-    StreamEvents: grpc.UnaryStreamMultiCallable[
-        flwr.proto.control_pb2.StreamEventsRequest,
-        flwr.proto.control_pb2.StreamEventsResponse,
-    ]
-    """Start event stream upon request"""
-
     ListRuns: grpc.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.ListRunsRequest,
         flwr.proto.control_pb2.ListRunsResponse,
     ]
     """flwr ls command"""
+
+    ListRunSeries: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ListRunSeriesRequest,
+        flwr.proto.control_pb2.ListRunSeriesResponse,
+    ]
+    """List run series"""
+
+    GetRunSeries: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.GetRunSeriesRequest,
+        flwr.proto.control_pb2.GetRunSeriesResponse,
+    ]
+    """Get run series"""
 
     GetLoginDetails: grpc.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.GetLoginDetailsRequest,
@@ -74,6 +98,30 @@ class ControlStub:
         flwr.proto.control_pb2.GetAuthTokensResponse,
     ]
     """Get auth tokens upon request"""
+
+    ListConnectors: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ListConnectorsRequest,
+        flwr.proto.control_pb2.ListConnectorsResponse,
+    ]
+    """List OAuth connectors available to the authenticated account"""
+
+    DisconnectConnector: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.DisconnectConnectorRequest,
+        flwr.proto.control_pb2.DisconnectConnectorResponse,
+    ]
+    """Disconnect connector credentials for the authenticated account"""
+
+    BeginConnectorOAuth: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.BeginConnectorOAuthRequest,
+        flwr.proto.control_pb2.BeginConnectorOAuthResponse,
+    ]
+    """Begin OAuth connector authorization flow"""
+
+    CompleteConnectorOAuth: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.CompleteConnectorOAuthRequest,
+        flwr.proto.control_pb2.CompleteConnectorOAuthResponse,
+    ]
+    """Complete OAuth connector authorization flow"""
 
     PullArtifacts: grpc.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.PullArtifactsRequest,
@@ -105,6 +153,24 @@ class ControlStub:
     ]
     """List Federations"""
 
+    ListApps: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ListAppsRequest,
+        flwr.proto.control_pb2.ListAppsResponse,
+    ]
+    """List Apps in a Federation"""
+
+    AddApp: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.AddAppRequest,
+        flwr.proto.control_pb2.AddAppResponse,
+    ]
+    """Add App to a Federation"""
+
+    RemoveApp: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.RemoveAppRequest,
+        flwr.proto.control_pb2.RemoveAppResponse,
+    ]
+    """Remove App from a Federation"""
+
     ShowFederation: grpc.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.ShowFederationRequest,
         flwr.proto.control_pb2.ShowFederationResponse,
@@ -134,6 +200,12 @@ class ControlStub:
         flwr.proto.control_pb2.RemoveNodeFromFederationResponse,
     ]
     """Remove SuperNode from Federation"""
+
+    RemoveAccountFromFederation: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.RemoveAccountFromFederationRequest,
+        flwr.proto.control_pb2.RemoveAccountFromFederationResponse,
+    ]
+    """Remove Account from Federation"""
 
     CreateInvitation: grpc.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.CreateInvitationRequest,
@@ -165,6 +237,23 @@ class ControlStub:
     ]
     """Revoke Invitation"""
 
+    ConfigureSimulationFederation: grpc.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ConfigureSimulationFederationRequest,
+        flwr.proto.control_pb2.ConfigureSimulationFederationResponse,
+    ]
+    """Set Simulation Configuration"""
+
+    StreamRunEvents: grpc.UnaryStreamMultiCallable[
+        flwr.proto.control_pb2.StreamRunEventsRequest,
+        flwr.proto.control_pb2.StreamRunEventsResponse,
+    ]
+    """##############
+    Unused for now
+    ##############
+
+    Start run event stream
+    """
+
 class ControlAsyncStub:
     StartRun: grpc.aio.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.StartRunRequest,
@@ -178,23 +267,47 @@ class ControlAsyncStub:
     ]
     """Stop run upon request"""
 
+    StartAutomation: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.StartAutomationRequest,
+        flwr.proto.control_pb2.StartAutomationResponse,
+    ]
+    """Start automation upon request"""
+
+    ListAutomations: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ListAutomationsRequest,
+        flwr.proto.control_pb2.ListAutomationsResponse,
+    ]
+    """List automations"""
+
+    StopAutomation: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.StopAutomationRequest,
+        flwr.proto.control_pb2.StopAutomationResponse,
+    ]
+    """Stop automation"""
+
     StreamLogs: grpc.aio.UnaryStreamMultiCallable[
         flwr.proto.control_pb2.StreamLogsRequest,
         flwr.proto.control_pb2.StreamLogsResponse,
     ]
     """Start log stream upon request"""
 
-    StreamEvents: grpc.aio.UnaryStreamMultiCallable[
-        flwr.proto.control_pb2.StreamEventsRequest,
-        flwr.proto.control_pb2.StreamEventsResponse,
-    ]
-    """Start event stream upon request"""
-
     ListRuns: grpc.aio.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.ListRunsRequest,
         flwr.proto.control_pb2.ListRunsResponse,
     ]
     """flwr ls command"""
+
+    ListRunSeries: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ListRunSeriesRequest,
+        flwr.proto.control_pb2.ListRunSeriesResponse,
+    ]
+    """List run series"""
+
+    GetRunSeries: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.GetRunSeriesRequest,
+        flwr.proto.control_pb2.GetRunSeriesResponse,
+    ]
+    """Get run series"""
 
     GetLoginDetails: grpc.aio.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.GetLoginDetailsRequest,
@@ -207,6 +320,30 @@ class ControlAsyncStub:
         flwr.proto.control_pb2.GetAuthTokensResponse,
     ]
     """Get auth tokens upon request"""
+
+    ListConnectors: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ListConnectorsRequest,
+        flwr.proto.control_pb2.ListConnectorsResponse,
+    ]
+    """List OAuth connectors available to the authenticated account"""
+
+    DisconnectConnector: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.DisconnectConnectorRequest,
+        flwr.proto.control_pb2.DisconnectConnectorResponse,
+    ]
+    """Disconnect connector credentials for the authenticated account"""
+
+    BeginConnectorOAuth: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.BeginConnectorOAuthRequest,
+        flwr.proto.control_pb2.BeginConnectorOAuthResponse,
+    ]
+    """Begin OAuth connector authorization flow"""
+
+    CompleteConnectorOAuth: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.CompleteConnectorOAuthRequest,
+        flwr.proto.control_pb2.CompleteConnectorOAuthResponse,
+    ]
+    """Complete OAuth connector authorization flow"""
 
     PullArtifacts: grpc.aio.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.PullArtifactsRequest,
@@ -238,6 +375,24 @@ class ControlAsyncStub:
     ]
     """List Federations"""
 
+    ListApps: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ListAppsRequest,
+        flwr.proto.control_pb2.ListAppsResponse,
+    ]
+    """List Apps in a Federation"""
+
+    AddApp: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.AddAppRequest,
+        flwr.proto.control_pb2.AddAppResponse,
+    ]
+    """Add App to a Federation"""
+
+    RemoveApp: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.RemoveAppRequest,
+        flwr.proto.control_pb2.RemoveAppResponse,
+    ]
+    """Remove App from a Federation"""
+
     ShowFederation: grpc.aio.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.ShowFederationRequest,
         flwr.proto.control_pb2.ShowFederationResponse,
@@ -267,6 +422,12 @@ class ControlAsyncStub:
         flwr.proto.control_pb2.RemoveNodeFromFederationResponse,
     ]
     """Remove SuperNode from Federation"""
+
+    RemoveAccountFromFederation: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.RemoveAccountFromFederationRequest,
+        flwr.proto.control_pb2.RemoveAccountFromFederationResponse,
+    ]
+    """Remove Account from Federation"""
 
     CreateInvitation: grpc.aio.UnaryUnaryMultiCallable[
         flwr.proto.control_pb2.CreateInvitationRequest,
@@ -298,6 +459,23 @@ class ControlAsyncStub:
     ]
     """Revoke Invitation"""
 
+    ConfigureSimulationFederation: grpc.aio.UnaryUnaryMultiCallable[
+        flwr.proto.control_pb2.ConfigureSimulationFederationRequest,
+        flwr.proto.control_pb2.ConfigureSimulationFederationResponse,
+    ]
+    """Set Simulation Configuration"""
+
+    StreamRunEvents: grpc.aio.UnaryStreamMultiCallable[
+        flwr.proto.control_pb2.StreamRunEventsRequest,
+        flwr.proto.control_pb2.StreamRunEventsResponse,
+    ]
+    """##############
+    Unused for now
+    ##############
+
+    Start run event stream
+    """
+
 class ControlServicer(metaclass=abc.ABCMeta):
     @abc.abstractmethod
     def StartRun(
@@ -316,6 +494,30 @@ class ControlServicer(metaclass=abc.ABCMeta):
         """Stop run upon request"""
 
     @abc.abstractmethod
+    def StartAutomation(
+        self,
+        request: flwr.proto.control_pb2.StartAutomationRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.StartAutomationResponse, collections.abc.Awaitable[flwr.proto.control_pb2.StartAutomationResponse]]:
+        """Start automation upon request"""
+
+    @abc.abstractmethod
+    def ListAutomations(
+        self,
+        request: flwr.proto.control_pb2.ListAutomationsRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.ListAutomationsResponse, collections.abc.Awaitable[flwr.proto.control_pb2.ListAutomationsResponse]]:
+        """List automations"""
+
+    @abc.abstractmethod
+    def StopAutomation(
+        self,
+        request: flwr.proto.control_pb2.StopAutomationRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.StopAutomationResponse, collections.abc.Awaitable[flwr.proto.control_pb2.StopAutomationResponse]]:
+        """Stop automation"""
+
+    @abc.abstractmethod
     def StreamLogs(
         self,
         request: flwr.proto.control_pb2.StreamLogsRequest,
@@ -324,20 +526,28 @@ class ControlServicer(metaclass=abc.ABCMeta):
         """Start log stream upon request"""
 
     @abc.abstractmethod
-    def StreamEvents(
-        self,
-        request: flwr.proto.control_pb2.StreamEventsRequest,
-        context: _ServicerContext,
-    ) -> typing.Union[collections.abc.Iterator[flwr.proto.control_pb2.StreamEventsResponse], collections.abc.AsyncIterator[flwr.proto.control_pb2.StreamEventsResponse]]:
-        """Start event stream upon request"""
-
-    @abc.abstractmethod
     def ListRuns(
         self,
         request: flwr.proto.control_pb2.ListRunsRequest,
         context: _ServicerContext,
     ) -> typing.Union[flwr.proto.control_pb2.ListRunsResponse, collections.abc.Awaitable[flwr.proto.control_pb2.ListRunsResponse]]:
         """flwr ls command"""
+
+    @abc.abstractmethod
+    def ListRunSeries(
+        self,
+        request: flwr.proto.control_pb2.ListRunSeriesRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.ListRunSeriesResponse, collections.abc.Awaitable[flwr.proto.control_pb2.ListRunSeriesResponse]]:
+        """List run series"""
+
+    @abc.abstractmethod
+    def GetRunSeries(
+        self,
+        request: flwr.proto.control_pb2.GetRunSeriesRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.GetRunSeriesResponse, collections.abc.Awaitable[flwr.proto.control_pb2.GetRunSeriesResponse]]:
+        """Get run series"""
 
     @abc.abstractmethod
     def GetLoginDetails(
@@ -354,6 +564,38 @@ class ControlServicer(metaclass=abc.ABCMeta):
         context: _ServicerContext,
     ) -> typing.Union[flwr.proto.control_pb2.GetAuthTokensResponse, collections.abc.Awaitable[flwr.proto.control_pb2.GetAuthTokensResponse]]:
         """Get auth tokens upon request"""
+
+    @abc.abstractmethod
+    def ListConnectors(
+        self,
+        request: flwr.proto.control_pb2.ListConnectorsRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.ListConnectorsResponse, collections.abc.Awaitable[flwr.proto.control_pb2.ListConnectorsResponse]]:
+        """List OAuth connectors available to the authenticated account"""
+
+    @abc.abstractmethod
+    def DisconnectConnector(
+        self,
+        request: flwr.proto.control_pb2.DisconnectConnectorRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.DisconnectConnectorResponse, collections.abc.Awaitable[flwr.proto.control_pb2.DisconnectConnectorResponse]]:
+        """Disconnect connector credentials for the authenticated account"""
+
+    @abc.abstractmethod
+    def BeginConnectorOAuth(
+        self,
+        request: flwr.proto.control_pb2.BeginConnectorOAuthRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.BeginConnectorOAuthResponse, collections.abc.Awaitable[flwr.proto.control_pb2.BeginConnectorOAuthResponse]]:
+        """Begin OAuth connector authorization flow"""
+
+    @abc.abstractmethod
+    def CompleteConnectorOAuth(
+        self,
+        request: flwr.proto.control_pb2.CompleteConnectorOAuthRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.CompleteConnectorOAuthResponse, collections.abc.Awaitable[flwr.proto.control_pb2.CompleteConnectorOAuthResponse]]:
+        """Complete OAuth connector authorization flow"""
 
     @abc.abstractmethod
     def PullArtifacts(
@@ -396,6 +638,30 @@ class ControlServicer(metaclass=abc.ABCMeta):
         """List Federations"""
 
     @abc.abstractmethod
+    def ListApps(
+        self,
+        request: flwr.proto.control_pb2.ListAppsRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.ListAppsResponse, collections.abc.Awaitable[flwr.proto.control_pb2.ListAppsResponse]]:
+        """List Apps in a Federation"""
+
+    @abc.abstractmethod
+    def AddApp(
+        self,
+        request: flwr.proto.control_pb2.AddAppRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.AddAppResponse, collections.abc.Awaitable[flwr.proto.control_pb2.AddAppResponse]]:
+        """Add App to a Federation"""
+
+    @abc.abstractmethod
+    def RemoveApp(
+        self,
+        request: flwr.proto.control_pb2.RemoveAppRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.RemoveAppResponse, collections.abc.Awaitable[flwr.proto.control_pb2.RemoveAppResponse]]:
+        """Remove App from a Federation"""
+
+    @abc.abstractmethod
     def ShowFederation(
         self,
         request: flwr.proto.control_pb2.ShowFederationRequest,
@@ -436,6 +702,14 @@ class ControlServicer(metaclass=abc.ABCMeta):
         """Remove SuperNode from Federation"""
 
     @abc.abstractmethod
+    def RemoveAccountFromFederation(
+        self,
+        request: flwr.proto.control_pb2.RemoveAccountFromFederationRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.RemoveAccountFromFederationResponse, collections.abc.Awaitable[flwr.proto.control_pb2.RemoveAccountFromFederationResponse]]:
+        """Remove Account from Federation"""
+
+    @abc.abstractmethod
     def CreateInvitation(
         self,
         request: flwr.proto.control_pb2.CreateInvitationRequest,
@@ -474,5 +748,26 @@ class ControlServicer(metaclass=abc.ABCMeta):
         context: _ServicerContext,
     ) -> typing.Union[flwr.proto.control_pb2.RevokeInvitationResponse, collections.abc.Awaitable[flwr.proto.control_pb2.RevokeInvitationResponse]]:
         """Revoke Invitation"""
+
+    @abc.abstractmethod
+    def ConfigureSimulationFederation(
+        self,
+        request: flwr.proto.control_pb2.ConfigureSimulationFederationRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[flwr.proto.control_pb2.ConfigureSimulationFederationResponse, collections.abc.Awaitable[flwr.proto.control_pb2.ConfigureSimulationFederationResponse]]:
+        """Set Simulation Configuration"""
+
+    @abc.abstractmethod
+    def StreamRunEvents(
+        self,
+        request: flwr.proto.control_pb2.StreamRunEventsRequest,
+        context: _ServicerContext,
+    ) -> typing.Union[collections.abc.Iterator[flwr.proto.control_pb2.StreamRunEventsResponse], collections.abc.AsyncIterator[flwr.proto.control_pb2.StreamRunEventsResponse]]:
+        """##############
+        Unused for now
+        ##############
+
+        Start run event stream
+        """
 
 def add_ControlServicer_to_server(servicer: ControlServicer, server: typing.Union[grpc.Server, grpc.aio.Server]) -> None: ...

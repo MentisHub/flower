@@ -1,0 +1,155 @@
+# Understand the AgentApp runtime
+
+An `AgentApp` contains the control flow for an agent: what the model should do,
+which tools it can use, and when its work is complete. Flower executes the app
+and provides model and connector access through an `AgentSession`.
+
+## Where your app meets the runtime
+
+For example, if your AgentApp is defined in `your_package/agent_app.py`, declare
+it in `pyproject.toml`:
+
+```toml
+[tool.flwr.app.components]
+agentapp = "your_package.agent_app:app"
+```
+
+The `<module>:<attribute>` value tells Flower where to import the `AgentApp`
+object. Flower packages the project as a Flower App Bundle (FAB). A run can
+resolve an app by app spec, local project, or specific FAB hash.
+
+When a run starts, Flower installs the FAB and its declared dependencies,
+loads the object, and calls the function registered with `AgentApp.main`:
+
+```python
+@app.main()
+def main(agent: AgentSession, context: Context) -> None:
+    ...
+```
+
+The function is synchronous and returns when the app has completed its work. An
+unhandled exception marks the run as failed and records the error in its details
+and logs.
+
+## AgentSession
+
+Flower creates an `AgentSession` for each AgentApp run and passes it to your
+main function. It exposes two capabilities:
+
+- `agent.responses` creates model responses
+- `agent.connectors` returns connector tools and executes function calls
+
+Calling either capability sends a request through the Flower runtime. The
+AgentApp waits for the response, then continues with the returned JSON object.
+Provider credentials and connector implementations remain outside the FAB.
+
+### Model responses
+
+`agent.responses.create(request)` accepts an Open Responses-compatible JSON
+object. The Flower 1.34.0 runtime recognizes:
+
+- `model` and `input`
+- `stream`
+- `tools` and `tool_choice`
+- `instructions` and `previous_response_id`
+- `reasoning` and `max_output_tokens`
+- `metadata` and `text`
+
+`model` must be a non-empty string. `input` can be text or a sequence of JSON
+items. The call returns an Open Responses-compatible response object and appends
+model output items to the Flower `Context`.
+
+“Open Responses-compatible” describes the request and response shape used by
+`agent.responses.create`.
+
+The default model provider at `api.flower.ai` does not currently support
+continuing with `previous_response_id`. Rebuild `input` from stored messages for
+a follow-up request instead. See **Rebuild conversation input** in [Build a
+collaborative research agent](../tutorials/build-a-collaborative-agent.md) for a
+complete example.
+
+### Connectors
+
+`agent.connectors.tools(refs)` returns model-facing tool definitions. A built-in
+reference normally yields one tool. An account connector such as `slack` can
+yield several related action tools.
+
+When a model returns a `function_call`, pass that item to
+`agent.connectors.call(tool_call)`. Flower resolves the action, runs the
+connector, records its activity, and returns a `function_call_output` item for
+the next model request.
+
+The AgentApp owns the tool loop and must bound it. See [Use
+connectors](use-connectors.md).
+
+## Context
+
+Alongside the `AgentSession`, your main function receives a Flower `Context`:
+
+- `context.run_config` contains defaults from `pyproject.toml` fused with
+  per-run overrides
+- `context.state` stores records persisted for the run series
+- `context.run_id` identifies the current run
+
+The runtime stores conversation items in a `ConfigRecord` named `items`. A
+`ConfigRecord` is a specialized Python dictionary, so you can use methods such
+as `get` when reading it through `context.state.config_records`.
+
+If `agent.input` is a non-empty string, the runtime records it as an Open
+Responses user-message item before calling the AgentApp. Model output items,
+connector outputs, and built-in connector activity are appended while the app
+runs.
+
+Runs in the same series can receive the persisted context. The app chooses what
+to send to the model. A safe conversation loader selects only message items:
+
+```python
+import json
+
+messages = []
+items_record = context.state.config_records.get("items")
+items = items_record.get("json", []) if items_record is not None else []
+for item_json in items:
+    item = json.loads(item_json)
+    if item.get("type") == "message":
+        messages.append(item)
+```
+
+Connector activity types such as `response.tool_call.started` are useful for
+inspection but are not valid model conversation messages.
+
+The current default Flower Agent converts stored user and assistant messages
+back into model input. A simple custom AgentApp that forwards only
+`context.run_config["agent.input"]` treats every run independently even when
+the runs share a series.
+
+## Run series and federations
+
+A run belongs to one federation. A run series groups runs within that
+federation and carries their persisted context. Browser chat presents a series
+as a conversation. `flwr chat` reuses its current series ID until `/new` or an
+agent change.
+
+## Run lifecycle
+
+1. The CLI or browser resolves an AgentApp and submits a run to a federation
+1. SuperGrid validates account membership, app configuration, and selected
+   account connectors
+1. SuperGrid creates the run and a run series when needed
+1. An executor starts the isolated AgentApp process and loads its FAB
+1. Flower initializes `AgentSession` and the persisted `Context`
+1. The main function sends model requests and calls connectors as needed
+1. Flower streams structured activity while model and connector operations run
+1. During shutdown, Flower pushes the resulting `Context` once and records
+   whether the run completed, failed, or stopped
+
+## AgentApp and other Flower Apps
+
+A FAB currently supports either:
+
+- one `agentapp` component
+- a `serverapp` and a `clientapp`
+
+Do not combine an `agentapp` with a `serverapp` or `clientapp` in the same
+bundle. AgentApp runs execute agent logic rather than federated-learning
+simulations.

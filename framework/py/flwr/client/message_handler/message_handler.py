@@ -18,19 +18,18 @@
 from logging import WARN
 from typing import cast
 
+from flwr.app import ConfigRecord, Context, Message, RecordDict
 from flwr.app.message_type import MessageType
-from flwr.client.client import (
+from flwr.client import ClientFnExt
+from flwr.common.constant import MessageTypeLegacy
+from flwr.compat.client.client import (
     maybe_call_evaluate,
     maybe_call_fit,
     maybe_call_get_parameters,
     maybe_call_get_properties,
 )
-from flwr.client.numpy_client import NumPyClient
-from flwr.client.typing import ClientFnExt
-from flwr.common import ConfigRecord, Context, Message, Metadata, RecordDict, log
-from flwr.common.constant import MessageTypeLegacy
-from flwr.common.events import get_event_dispatcher
-from flwr.common.recorddict_compat import (
+from flwr.compat.client.numpy_client import NumPyClient
+from flwr.compat.common.recorddict_compat import (
     evaluateres_to_recorddict,
     fitres_to_recorddict,
     getparametersres_to_recorddict,
@@ -40,12 +39,12 @@ from flwr.common.recorddict_compat import (
     recorddict_to_getparametersins,
     recorddict_to_getpropertiesins,
 )
-from flwr.proto.event_pb2 import EventType
 from flwr.proto.transport_pb2 import (  # pylint: disable=E0611
     ClientMessage,
     Reason,
     ServerMessage,
 )
+from flwr.supercore import log
 
 
 class UnexpectedServerMessage(Exception):
@@ -128,81 +127,18 @@ def handle_legacy_message_from_msgtype(
         )
     # Handle FitIns
     elif message_type == MessageType.TRAIN:
-        dispatcher = get_event_dispatcher()
-        dispatcher.emit_event(
-            run_id=message.metadata.run_id,
-            node_id=message.metadata.dst_node_id,
-            event_type=EventType.NODE_FIT_STARTED,
-            metadata={
-                "group_id": str(message.metadata.group_id),
-            },
+        fit_res = maybe_call_fit(
+            client=client,
+            fit_ins=recorddict_to_fitins(message.content, keep_input=True),
         )
-
-        try:
-            fit_res = maybe_call_fit(
-                client=client,
-                fit_ins=recorddict_to_fitins(message.content, keep_input=True),
-            )
-
-            dispatcher.emit_event(
-                run_id=message.metadata.run_id,
-                node_id=message.metadata.dst_node_id,
-                event_type=EventType.NODE_FIT_COMPLETED,
-                metadata={k: str(v) for k, v in fit_res.metrics.items()},
-            )
-
-            out_recorddict = fitres_to_recorddict(fit_res, keep_input=False)
-        except Exception as e:
-            dispatcher.emit_event(
-                run_id=message.metadata.run_id,
-                node_id=message.metadata.dst_node_id,
-                event_type=EventType.NODE_FIT_FAILED,
-                metadata={
-                    "group_id": str(message.metadata.group_id),
-                    "error_type": type(e).__name__,
-                    "error_message": str(e),
-                },
-            )
-            raise
+        out_recorddict = fitres_to_recorddict(fit_res, keep_input=False)
     # Handle EvaluateIns
     elif message_type == MessageType.EVALUATE:
-        dispatcher = get_event_dispatcher()
-        dispatcher.emit_event(
-            run_id=message.metadata.run_id,
-            node_id=message.metadata.dst_node_id,
-            event_type=EventType.NODE_EVALUATE_STARTED,
-            metadata={
-                "group_id": str(message.metadata.group_id),
-            },
+        evaluate_res = maybe_call_evaluate(
+            client=client,
+            evaluate_ins=recorddict_to_evaluateins(message.content, keep_input=True),
         )
-
-        try:
-            evaluate_res = maybe_call_evaluate(
-                client=client,
-                evaluate_ins=recorddict_to_evaluateins(message.content, keep_input=True),
-            )
-
-            dispatcher = get_event_dispatcher()
-            dispatcher.emit_event(
-                run_id=message.metadata.run_id,
-                node_id=message.metadata.dst_node_id,
-                event_type=EventType.NODE_EVALUATE_COMPLETED,
-                metadata={k: str(v) for k, v in evaluate_res.metrics.items()},
-            )
-
-            out_recorddict = evaluateres_to_recorddict(evaluate_res)
-        except Exception as e:
-            dispatcher.emit_event(
-                run_id=message.metadata.run_id,
-                node_id=message.metadata.dst_node_id,
-                event_type=EventType.NODE_EVALUATE_FAILED,
-                metadata={
-                    "group_id": str(message.metadata.group_id),
-                    "error_type": type(e).__name__,
-                    "error_message": str(e),
-                },
-            )
-            raise
+        out_recorddict = evaluateres_to_recorddict(evaluate_res)
     else:
         raise ValueError(f"Invalid message type: {message_type}")
 
@@ -222,21 +158,3 @@ def _reconnect(
     # Build DisconnectRes message
     disconnect_res = ClientMessage.DisconnectRes(reason=reason)
     return ClientMessage(disconnect_res=disconnect_res), sleep_duration
-
-
-def validate_out_message(out_message: Message, in_message_metadata: Metadata) -> bool:
-    """Validate the out message."""
-    out_meta = out_message.metadata
-    in_meta = in_message_metadata
-    if (  # pylint: disable-next=too-many-boolean-expressions
-        out_meta.run_id == in_meta.run_id
-        and out_meta.message_id == out_message.object_id  # Should match the object id
-        and out_meta.src_node_id == in_meta.dst_node_id
-        and out_meta.dst_node_id == in_meta.src_node_id
-        and out_meta.reply_to_message_id == in_meta.message_id
-        and out_meta.group_id == in_meta.group_id
-        and out_meta.message_type == in_meta.message_type
-        and out_meta.created_at > in_meta.created_at
-    ):
-        return True
-    return False
