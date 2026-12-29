@@ -21,6 +21,7 @@ import multiprocessing
 import os
 import secrets
 import shutil
+import sqlite3
 import tempfile
 import threading
 import time
@@ -2735,6 +2736,35 @@ class SqlFileBasedTest(SqlInMemoryStateTest):
         )
         state.initialize()
         return state
+
+    def test_status_reads_do_not_compete_with_uncommitted_writes(self) -> None:
+        """Live task and run status remain readable while another writer is active."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            database_path = self._shared_sql_database(tmpdir)
+            state = self._create_shared_sql_states(database_path, num_replicas=1)[0]
+            run_id = create_dummy_run(state)
+            task_id = state.get_tasks(run_ids=[run_id])[0].task_id
+            assert state.claim_task(task_id) is not None
+            assert state.activate_task(task_id)
+
+            writer = sqlite3.connect(database_path)
+            try:
+                writer.execute("BEGIN IMMEDIATE")
+                writer.execute(
+                    "UPDATE task SET details = ? WHERE task_id = ?",
+                    ("uncommitted", uint64_to_int64(task_id)),
+                )
+                tasks = state.get_tasks(task_ids=[task_id])
+                assert tasks[0].status.status == Status.RUNNING
+                assert tasks[0].status.details == ""
+                runs = state.get_run_info(run_ids=[run_id])
+                assert runs[0].status.status == Status.RUNNING
+                statuses = state.get_run_status({run_id})
+                assert statuses[run_id].status == Status.RUNNING
+                assert statuses[run_id].details == ""
+            finally:
+                writer.rollback()
+                writer.close()
 
     def _shared_sql_database(self, tmpdir: str) -> str:
         """Return database location shared by concurrent SqlLinkState replicas."""

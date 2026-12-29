@@ -27,7 +27,9 @@ class ServerAppExecPlugin(BaseExecPlugin):
     """
 
     suppress_output = True
-    visible_output_task_types = frozenset({TaskType.CONNECTOR, TaskType.MODEL})
+    visible_output_task_types = frozenset(
+        {TaskType.CONNECTOR, TaskType.MODEL, TaskType.SERVER_APP}
+    )
     supported_task_types = frozenset(
         {
             TaskType.AGENT_APP,

@@ -118,7 +118,11 @@ def install_app_dependencies(
 
     runtime_env_dir = _create_runtime_env_dir(project_dir, launch_id, run_id)
     runtime_env_dir.parent.mkdir(parents=True, exist_ok=True)
-    _register_runtime_env_cleanup(runtime_env_dir)
+    ready_marker = runtime_env_dir / ".mentishub-ready"
+    if ready_marker.is_file() and _find_site_packages_dirs(runtime_env_dir):
+        log(INFO, "Reusing runtime environment: %s", runtime_env_dir)
+        _activate_runtime_env(runtime_env_dir)
+        return runtime_env_dir
     log(INFO, "Created env for run in: %s", runtime_env_dir)
 
     log(INFO, "Installing application dependencies...")
@@ -160,6 +164,7 @@ def install_app_dependencies(
         log(INFO, "No additional application dependencies needed installation.")
 
     _activate_runtime_env(runtime_env_dir)
+    ready_marker.touch()
     log(INFO, "App dependencies installed successfully via uv sync.")
     return runtime_env_dir
 
@@ -191,18 +196,18 @@ def _create_runtime_env_dir(
     launch_id: str | None,
     run_id: int | None,
 ) -> Path:
-    """Return a runtime environment path for this app launch."""
-    if run_id is not None:
-        env_name = str(run_id)
-    else:
-        project_hash = hashlib.sha256(
-            str(project_dir.resolve()).encode("utf-8")
-        ).hexdigest()
-        launch_source = launch_id if launch_id is not None else uuid.uuid4().hex
-        launch_hash = hashlib.sha256(launch_source.encode("utf-8")).hexdigest()
-        nonce = uuid.uuid4().hex[:8]
-        env_name = f"{project_hash[:12]}-{launch_hash[:12]}-{nonce}"
-    return get_flwr_home() / _RUNTIME_ENV_DIR / env_name
+    """Return a shared runtime environment path for the given app.
+
+    The environment is keyed by the application directory (which already
+    encodes the FAB id, version and hash) so repeated runs of the same FAB
+    reuse the installed dependencies instead of reinstalling them. This keeps
+    per-run setup out of the measured training cost.
+    """
+    _ = (launch_id, run_id)
+    project_hash = hashlib.sha256(
+        str(project_dir.resolve()).encode("utf-8")
+    ).hexdigest()
+    return get_flwr_home() / _RUNTIME_ENV_DIR / f"shared-{project_hash[:16]}"
 
 
 def _activate_runtime_env(runtime_env_dir: Path) -> None:
@@ -251,6 +256,10 @@ def _register_runtime_env_cleanup(runtime_env_dir: Path) -> None:
 def cleanup_app_runtime_environment(runtime_env_dir: Path | None) -> None:
     """Best-effort cleanup for a runtime environment directory."""
     if runtime_env_dir is None:
+        return
+
+    if runtime_env_dir.name.startswith("shared-"):
+        # Shared per-FAB environments are reused across runs.
         return
 
     if runtime_env_dir.exists():

@@ -26,7 +26,7 @@ from flwr.supercore.license_plugin import LicensePlugin
 from flwr.supercore.object_store import ObjectStoreFactory
 from flwr.superlink.artifact_provider import ArtifactProvider
 from flwr.superlink.auth_plugin import ControlAuthnPlugin, NoOpControlAuthnPlugin
-from flwr.superlink.federation import FederationManager, NoOpFederationManager
+from flwr.superlink.federation import FederationManager, InMemoryFederationManager
 
 try:
     from flwr.ee import (
@@ -125,7 +125,10 @@ def get_federation_manager(is_simulation: bool = False) -> FederationManager:
         federation_manager: FederationManager = get_ee_federation_manager()
         return federation_manager
     except NotImplementedError:
-        return NoOpFederationManager(simulation=is_simulation)
+        # The Enterprise Edition is not installed. Fall back to the Open Source
+        # in-memory manager so local deployments can create federations and add
+        # SuperNodes without a licence.
+        return InMemoryFederationManager(simulation=is_simulation)
 
 
 def _is_non_sqlite_database_url(database: str) -> bool:
